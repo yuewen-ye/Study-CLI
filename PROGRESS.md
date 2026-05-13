@@ -40,3 +40,7 @@
 - Implemented study-time totals in `.study-cli/stats.json` and exposed them through `study-cli stats`.
 - Updated `README.md` to list the implemented note, timer, and stats commands.
 - Confirmed `npm test` passes with 18 tests.
+- Changed `study-cli note modify <name>` to open the note in `$EDITOR` instead of overwriting it with placeholder content.
+- Added a test editor script in the CLI test suite to prove `note modify` lets the editor update the markdown file.
+- Updated `README.md` to document configuring `EDITOR`.
+- Confirmed `npm test` passes with 18 tests.

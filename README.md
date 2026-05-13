@@ -53,6 +53,12 @@ Modify a note:
 node src/index.ts note modify "TypeScript Basics"
 ```
 
+`note modify` opens the note file with your configured editor. Set `EDITOR` if needed:
+
+```bash
+EDITOR=nano node src/index.ts note modify "TypeScript Basics"
+```
+
 If `note add` or `note delete` is missing a name, the CLI exits with an error:
 
 ```bash

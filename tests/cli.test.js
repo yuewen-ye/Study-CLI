@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -9,12 +9,13 @@ function createTestHome() {
   return mkdtempSync(join(tmpdir(), 'study-cli-'));
 }
 
-function runCli(args, studyCliHome = createTestHome()) {
+function runCli(args, studyCliHome = createTestHome(), env = {}) {
   return spawnSync(process.execPath, ['src/index.ts', ...args], {
     encoding: 'utf8',
     env: {
       ...process.env,
       STUDY_CLI_HOME: studyCliHome,
+      ...env,
     },
   });
 }
@@ -93,15 +94,27 @@ test('prints an error when deleting a note that does not exist', () => {
   assert.match(result.stderr, /Note not found: Missing Note/);
 });
 
-test('modifies a stored note by name', () => {
+test('opens an editor to modify a stored note by name', () => {
   const studyCliHome = createTestHome();
   runCli(['note', 'add', 'TypeScript Basics'], studyCliHome);
   const notePath = join(studyCliHome, 'notes', 'TypeScript Basics.md');
-  const result = runCli(['note', 'modify', 'TypeScript Basics'], studyCliHome);
+  const editorPath = join(studyCliHome, 'editor.mjs');
+  writeFileSync(
+    editorPath,
+    `#!/usr/bin/env node
+import { writeFileSync } from 'node:fs';
+
+writeFileSync(process.argv[2], '# TypeScript Basics\\n\\nEdited from editor.\\n');
+`,
+  );
+  chmodSync(editorPath, 0o755);
+  const result = runCli(['note', 'modify', 'TypeScript Basics'], studyCliHome, {
+    EDITOR: editorPath,
+  });
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /Modified note: TypeScript Basics/);
-  assert.equal(readFileSync(notePath, 'utf8'), '# TypeScript Basics\n\nModified note.\n');
+  assert.equal(readFileSync(notePath, 'utf8'), '# TypeScript Basics\n\nEdited from editor.\n');
 });
 
 test('prints an error when note modify is missing a name', () => {

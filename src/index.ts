@@ -2,6 +2,7 @@
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 type TimerState = {
   minutes: number;
@@ -94,7 +95,14 @@ function modifyNote(noteName: string): void {
     return;
   }
 
-  writeFileSync(notePath, `# ${noteName}\n\nModified note.\n`);
+  const editor = process.env.EDITOR ?? 'vi';
+  const result = spawnSync(editor, [notePath], { stdio: 'inherit' });
+
+  if (result.status !== 0) {
+    printError(`Editor failed: ${editor}`);
+    return;
+  }
+
   console.log(`Modified note: ${noteName}`);
 }
 
