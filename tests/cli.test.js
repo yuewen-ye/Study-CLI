@@ -92,3 +92,84 @@ test('prints an error when deleting a note that does not exist', () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Note not found: Missing Note/);
 });
+
+test('modifies a stored note by name', () => {
+  const studyCliHome = createTestHome();
+  runCli(['note', 'add', 'TypeScript Basics'], studyCliHome);
+  const notePath = join(studyCliHome, 'notes', 'TypeScript Basics.md');
+  const result = runCli(['note', 'modify', 'TypeScript Basics'], studyCliHome);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Modified note: TypeScript Basics/);
+  assert.equal(readFileSync(notePath, 'utf8'), '# TypeScript Basics\n\nModified note.\n');
+});
+
+test('prints an error when note modify is missing a name', () => {
+  const result = runCli(['note', 'modify']);
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Missing note name/);
+});
+
+test('starts a timer with minutes', () => {
+  const studyCliHome = createTestHome();
+  const result = runCli(['timer', 'start', '--minutes', '25'], studyCliHome);
+  const timerPath = join(studyCliHome, 'timer.json');
+  const timer = JSON.parse(readFileSync(timerPath, 'utf8'));
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Started timer: 25 minute\(s\)/);
+  assert.equal(timer.minutes, 25);
+});
+
+test('prints an error when timer start is missing minutes', () => {
+  const result = runCli(['timer', 'start']);
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Missing timer minutes/);
+});
+
+test('shows no active timer status', () => {
+  const result = runCli(['timer', 'status']);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /No active timer/);
+});
+
+test('shows active timer status', () => {
+  const studyCliHome = createTestHome();
+  runCli(['timer', 'start', '--minutes', '25'], studyCliHome);
+  const result = runCli(['timer', 'status'], studyCliHome);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Timer running: 25 minute\(s\)/);
+});
+
+test('stops an active timer and records study time', () => {
+  const studyCliHome = createTestHome();
+  runCli(['timer', 'start', '--minutes', '25'], studyCliHome);
+  const result = runCli(['timer', 'stop'], studyCliHome);
+  const statsPath = join(studyCliHome, 'stats.json');
+  const stats = JSON.parse(readFileSync(statsPath, 'utf8'));
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Stopped timer: 25 minute\(s\)/);
+  assert.equal(stats.totalMinutes, 25);
+});
+
+test('prints an error when stopping without an active timer', () => {
+  const result = runCli(['timer', 'stop']);
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /No active timer/);
+});
+
+test('shows total study time', () => {
+  const studyCliHome = createTestHome();
+  runCli(['timer', 'start', '--minutes', '25'], studyCliHome);
+  runCli(['timer', 'stop'], studyCliHome);
+  const result = runCli(['stats'], studyCliHome);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Total study time: 25 minute\(s\)/);
+});

@@ -33,3 +33,10 @@
 - Added a clear not-found error for deleting a missing note: `Note not found: <name>`.
 - Updated `README.md` to document delete error behavior.
 - Confirmed `npm test` passes with 9 tests.
+- Added command-surface tests for `note modify`, `timer start --minutes`, `timer status`, `timer stop`, and `stats`.
+- Confirmed the new tests failed first because the command branches and persistence were not implemented yet.
+- Implemented `note modify` to update an existing markdown note.
+- Implemented timer persistence in `.study-cli/timer.json` with `timer start`, `timer status`, and `timer stop`.
+- Implemented study-time totals in `.study-cli/stats.json` and exposed them through `study-cli stats`.
+- Updated `README.md` to list the implemented note, timer, and stats commands.
+- Confirmed `npm test` passes with 18 tests.
