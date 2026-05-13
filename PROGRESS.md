@@ -44,3 +44,7 @@
 - Added a test editor script in the CLI test suite to prove `note modify` lets the editor update the markdown file.
 - Updated `README.md` to document configuring `EDITOR`.
 - Confirmed `npm test` passes with 18 tests.
+- Changed the default editor fallback for `note modify` from `vi` to `vim`.
+- Added a test proving `note modify` uses `vim` when `EDITOR` is not configured.
+- Updated `README.md` to use `vim` in the editor example.
+- Confirmed `npm test` passes with 19 tests.

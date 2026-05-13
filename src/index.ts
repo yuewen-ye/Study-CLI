@@ -95,7 +95,7 @@ function modifyNote(noteName: string): void {
     return;
   }
 
-  const editor = process.env.EDITOR ?? 'vi';
+  const editor = process.env.EDITOR || 'vim';
   const result = spawnSync(editor, [notePath], { stdio: 'inherit' });
 
   if (result.status !== 0) {

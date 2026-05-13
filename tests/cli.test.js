@@ -117,6 +117,30 @@ writeFileSync(process.argv[2], '# TypeScript Basics\\n\\nEdited from editor.\\n'
   assert.equal(readFileSync(notePath, 'utf8'), '# TypeScript Basics\n\nEdited from editor.\n');
 });
 
+test('uses vim when EDITOR is not configured', () => {
+  const studyCliHome = createTestHome();
+  runCli(['note', 'add', 'TypeScript Basics'], studyCliHome);
+  const notePath = join(studyCliHome, 'notes', 'TypeScript Basics.md');
+  const vimPath = join(studyCliHome, 'vim');
+  writeFileSync(
+    vimPath,
+    `#!/usr/bin/env node
+import { writeFileSync } from 'node:fs';
+
+writeFileSync(process.argv[2], '# TypeScript Basics\\n\\nEdited from vim.\\n');
+`,
+  );
+  chmodSync(vimPath, 0o755);
+  const result = runCli(['note', 'modify', 'TypeScript Basics'], studyCliHome, {
+    EDITOR: '',
+    PATH: `${studyCliHome}:${process.env.PATH}`,
+  });
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Modified note: TypeScript Basics/);
+  assert.equal(readFileSync(notePath, 'utf8'), '# TypeScript Basics\n\nEdited from vim.\n');
+});
+
 test('prints an error when note modify is missing a name', () => {
   const result = runCli(['note', 'modify']);
 
