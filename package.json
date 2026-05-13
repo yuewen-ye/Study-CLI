@@ -1,0 +1,15 @@
+{
+  "name": "study-cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "study-cli": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@types/node": "^25.7.0"
+  }
+}

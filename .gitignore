@@ -1,0 +1,6 @@
+node_modules/
+.study-cli/
+
+npm-debug.log*
+coverage/
+dist/
